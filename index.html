@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stacks · Book Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#16130f;--bg-2:#1e1a15;--card:#211c16;--card-2:#272118;
+  --ink:#f0e9dd;--ink-soft:#a89a85;--ink-faint:#6f6455;
+  --rust:#e0682f;--rust-soft:#f0824a;--line:#332c22;--line-2:#3f3729;
+  --gold:#e0b24a;--green:#7fa05f;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:50}
+.head-in{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;max-width:1160px;margin:0 auto;flex-wrap:wrap;gap:14px}
+.logo{display:flex;align-items:baseline;gap:10px}
+.logo h1{font-family:'Fraunces',serif;font-weight:900;font-size:30px;letter-spacing:-.02em;line-height:1}
+.logo .dot{width:9px;height:9px;border-radius:50%;background:var(--rust);align-self:center;box-shadow:0 0 12px rgba(224,104,47,.6)}
+.logo .sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-soft);letter-spacing:.08em;text-transform:uppercase}
+.head-actions{display:flex;gap:8px;align-items:center}
+button{font-family:inherit;cursor:pointer;border:none;font-size:14px;transition:all .15s ease}
+.btn{padding:9px 16px;border-radius:8px;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+.btn-primary{background:var(--rust);color:#fff}
+.btn-primary:hover{background:var(--rust-soft)}
+.btn-ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--line-2)}
+.btn-ghost:hover{background:var(--card-2);color:var(--ink)}
+.btn-sm{padding:6px 11px;font-size:13px;border-radius:7px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:28px 0}
+.stat{background:var(--card);padding:18px 20px}
+.stat .n{font-family:'Fraunces',serif;font-weight:900;font-size:34px;line-height:1;letter-spacing:-.02em}
+.stat .l{font-family:'JetBrains Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft);margin-top:7px}
+.stat:nth-child(2) .n{color:var(--rust-soft)}
+.stat:nth-child(3) .n{color:var(--green)}
+.stat:nth-child(4) .n{color:var(--gold)}
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+.search{flex:1;min-width:200px;position:relative}
+.search input{width:100%;padding:10px 14px 10px 38px;border:1px solid var(--line-2);border-radius:9px;background:var(--card);font-size:14px;font-family:inherit;color:var(--ink)}
+.search input::placeholder{color:var(--ink-faint)}
+.search input:focus{outline:none;border-color:var(--rust);box-shadow:0 0 0 3px rgba(224,104,47,.18)}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--ink-soft)}
+.tabs{display:flex;gap:4px;background:var(--bg-2);padding:4px;border-radius:10px;border:1px solid var(--line)}
+.tab{padding:7px 14px;border-radius:7px;font-size:13px;font-weight:600;background:transparent;color:var(--ink-soft)}
+.tab.active{background:var(--card-2);color:var(--ink)}
+select{padding:9px 12px;border:1px solid var(--line-2);border-radius:9px;background:var(--card);font-family:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+select:focus{outline:none;border-color:var(--rust)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;position:relative}
+.card-top{display:flex;gap:14px}
+.cover{width:60px;height:88px;border-radius:6px;flex-shrink:0;background:var(--card-2);display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-weight:900;font-size:26px;color:var(--ink-faint);overflow:hidden;border:1px solid var(--line-2)}
+.cover img{width:100%;height:100%;object-fit:cover}
+.cover.has-color{color:#fff}
+.card-meta{flex:1;min-width:0}
+.card-title{font-family:'Fraunces',serif;font-weight:600;font-size:18px;line-height:1.2;letter-spacing:-.01em;color:var(--ink)}
+.card-author{font-size:13px;color:var(--ink-soft);margin-top:3px}
+.series-tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.06em;background:var(--card-2);color:var(--ink-soft);padding:3px 7px;border-radius:5px;margin-top:8px;border:1px solid var(--line-2)}
+.badge{position:absolute;top:14px;right:14px;font-family:'JetBrains Mono',monospace;font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;padding:4px 8px;border-radius:20px;font-weight:500}
+.b-reading{background:rgba(224,104,47,.18);color:var(--rust-soft)}
+.b-finished{background:rgba(127,160,95,.18);color:var(--green)}
+.b-wishlist{background:rgba(224,178,74,.18);color:var(--gold)}
+.b-unread{background:var(--card-2);color:var(--ink-soft)}
+.prog{margin-top:2px}
+.prog-bar{height:7px;background:var(--card-2);border-radius:10px;overflow:hidden}
+.prog-fill{height:100%;background:var(--rust);border-radius:10px;transition:width .3s ease}
+.prog-info{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-soft);margin-top:6px;font-family:'JetBrains Mono',monospace}
+.stars{display:flex;gap:2px;color:var(--gold);font-size:16px}
+.stars .empty{color:var(--line-2)}
+.notes{font-size:12.5px;color:var(--ink-soft);background:var(--bg-2);border-radius:8px;padding:8px 10px;border-left:2px solid var(--rust);font-style:italic;line-height:1.45}
+.card-actions{display:flex;gap:6px;margin-top:auto;padding-top:4px}
+.card-actions button{font-size:12px;color:var(--ink-soft);background:transparent;padding:5px 8px;border-radius:6px}
+.card-actions button:hover{background:var(--card-2);color:var(--ink)}
+.card-actions .del:hover{color:var(--rust-soft)}
+.empty{text-align:center;padding:80px 20px;color:var(--ink-soft)}
+.empty h3{font-family:'Fraunces',serif;font-size:24px;color:var(--ink);font-weight:600;margin-bottom:8px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto}
+.overlay.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--line-2);border-radius:16px;width:100%;max-width:540px;box-shadow:0 24px 70px rgba(0,0,0,.6);animation:pop .2s ease}
+@keyframes pop{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-head{padding:22px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.modal-head h2{font-family:'Fraunces',serif;font-size:22px;font-weight:600}
+.modal-body{padding:24px;display:flex;flex-direction:column;gap:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-family:'JetBrains Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft)}
+.field input,.field textarea,.field select{padding:10px 13px;border:1px solid var(--line-2);border-radius:9px;background:var(--bg-2);font-family:inherit;font-size:14px;color:var(--ink);width:100%}
+.field input::placeholder,.field textarea::placeholder{color:var(--ink-faint)}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--rust);box-shadow:0 0 0 3px rgba(224,104,47,.18)}
+.field textarea{resize:vertical;min-height:64px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rate-pick{display:flex;gap:4px;font-size:24px;color:var(--line-2);cursor:pointer}
+.rate-pick span:hover,.rate-pick span.on{color:var(--gold)}
+.x{background:transparent;color:var(--ink-soft);font-size:22px;line-height:1;padding:4px}
+.x:hover{color:var(--ink)}
+.modal-foot{padding:18px 24px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+.color-pick{display:flex;gap:8px}
+.color-pick .sw{width:30px;height:30px;border-radius:7px;cursor:pointer;border:2px solid transparent}
+.color-pick .sw.on{border-color:var(--ink)}
+.db-search{position:relative}
+.db-results{margin-top:14px;display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto}
+.db-row{display:flex;gap:12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg-2);cursor:pointer;align-items:center;transition:all .12s ease}
+.db-row:hover{border-color:var(--rust);background:var(--card-2)}
+.db-cover{width:44px;height:64px;border-radius:5px;flex-shrink:0;background:var(--card-2);display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--line-2);font-family:'Fraunces',serif;color:var(--ink-faint);font-weight:900}
+.db-cover img{width:100%;height:100%;object-fit:cover}
+.db-info{flex:1;min-width:0}
+.db-info .t{font-family:'Fraunces',serif;font-size:15px;font-weight:600;line-height:1.2;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.db-info .a{font-size:12.5px;color:var(--ink-soft);margin-top:2px}
+.db-info .y{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-faint);margin-top:3px}
+.db-add{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--rust-soft);flex-shrink:0;padding-right:4px}
+.db-status{text-align:center;padding:24px;color:var(--ink-soft);font-size:13px}
+.spinner{width:22px;height:22px;border:2px solid var(--line-2);border-top-color:var(--rust);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.divider{display:flex;align-items:center;gap:12px;color:var(--ink-faint);font-family:'JetBrains Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;margin:4px 0}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--line)}
+footer{text-align:center;padding:40px 20px;color:var(--ink-faint);font-size:12px;font-family:'JetBrains Mono',monospace;letter-spacing:.04em;line-height:1.7}
+@media(max-width:640px){.stats{grid-template-columns:1fr 1fr}.logo h1{font-size:24px}.row{grid-template-columns:1fr}.controls{flex-direction:column;align-items:stretch}.tabs{overflow-x:auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-in">
+    <div class="logo"><span class="dot"></span><h1>Stacks</h1><span class="sub">your reading, tracked</span></div>
+    <div class="head-actions">
+      <button class="btn btn-ghost btn-sm" id="exportBtn" title="Download a backup of your library">Export</button>
+      <button class="btn btn-ghost btn-sm" id="importBtn" title="Restore from a backup file">Import</button>
+      <input type="file" id="importFile" accept="application/json" hidden>
+      <button class="btn btn-primary" id="addBtn">+ Add book</button>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><div class="n" id="s-total">0</div><div class="l">In the library</div></div>
+    <div class="stat"><div class="n" id="s-reading">0</div><div class="l">Reading now</div></div>
+    <div class="stat"><div class="n" id="s-finished">0</div><div class="l">Finished</div></div>
+    <div class="stat"><div class="n" id="s-pages">0</div><div class="l">Pages read</div></div>
+  </div>
+  <div class="controls">
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" id="searchInput" placeholder="Filter your library">
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-f="all">All</button>
+      <button class="tab" data-f="reading">Reading</button>
+      <button class="tab" data-f="unread">Shelf</button>
+      <button class="tab" data-f="finished">Finished</button>
+      <button class="tab" data-f="wishlist">Wishlist</button>
+    </div>
+    <select id="sortSel">
+      <option value="recent">Recently added</option>
+      <option value="title">Title A&ndash;Z</option>
+      <option value="author">Author A&ndash;Z</option>
+      <option value="rating">Highest rated</option>
+      <option value="progress">Most progress</option>
+    </select>
+  </div>
+  <div id="grid" class="grid"></div>
+  <div id="empty" class="empty" style="display:none"></div>
+</div>
+<footer>Stacks runs on your device &mdash; your library lives in this browser.<br>Book data from Open Library. Export regularly to keep a backup.</footer>
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-head"><h2 id="modalTitle">Add book</h2><button class="x" id="closeModal">&times;</button></div>
+    <div class="modal-body">
+      <div id="dbBlock">
+        <div class="field db-search"><label>Search the book database</label><input type="text" id="dbInput" placeholder="Type a title or author&hellip;" autocomplete="off"></div>
+        <div class="db-results" id="dbResults"></div>
+        <div class="divider">or enter manually</div>
+      </div>
+      <div class="field"><label>Title</label><input type="text" id="f-title" placeholder="The Way of Kings"></div>
+      <div class="row">
+        <div class="field"><label>Author</label><input type="text" id="f-author" placeholder="Brandon Sanderson"></div>
+        <div class="field"><label>Series</label><input type="text" id="f-series" placeholder="Stormlight Archive #1"></div>
+      </div>
+      <div class="field"><label>Status</label><select id="f-status">
+        <option value="unread">On the shelf</option><option value="reading">Currently reading</option>
+        <option value="finished">Finished</option><option value="wishlist">Wishlist</option>
+      </select></div>
+      <div class="row">
+        <div class="field"><label>Current page</label><input type="number" id="f-current" min="0" placeholder="0"></div>
+        <div class="field"><label>Total pages</label><input type="number" id="f-total" min="0" placeholder="1007"></div>
+      </div>
+      <div class="field"><label>Rating</label><div class="rate-pick" id="ratePick">
+        <span data-v="1">&#9733;</span><span data-v="2">&#9733;</span><span data-v="3">&#9733;</span><span data-v="4">&#9733;</span><span data-v="5">&#9733;</span>
+      </div></div>
+      <div class="field"><label>Notes</label><textarea id="f-notes" placeholder="Thoughts, quotes, where you left off&hellip;"></textarea></div>
+      <div class="field"><label>Spine colour (used when no cover)</label><div class="color-pick" id="colorPick">
+        <div class="sw" data-c="#e0682f" style="background:#e0682f"></div><div class="sw" data-c="#7fa05f" style="background:#7fa05f"></div>
+        <div class="sw" data-c="#4a78a0" style="background:#4a78a0"></div><div class="sw" data-c="#9a5fa0" style="background:#9a5fa0"></div>
+        <div class="sw" data-c="#e0b24a" style="background:#e0b24a"></div><div class="sw" data-c="#3f3729" style="background:#3f3729"></div>
+      </div></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" id="cancelModal">Cancel</button><button class="btn btn-primary" id="saveModal">Save book</button></div>
+  </div>
+</div>
+<script>
+const KEY='stacks.books.v2';
+let books=load();
+let editId=null,filter='all',sortBy='recent',search='',pickRating=0,pickColor='',pickCover='';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+function save(){localStorage.setItem(KEY,JSON.stringify(books))}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+const $=s=>document.querySelector(s);
+const grid=$('#grid'),empty=$('#empty');
+function render(){
+  $('#s-total').textContent=books.filter(b=>b.status!=='wishlist').length;
+  $('#s-reading').textContent=books.filter(b=>b.status==='reading').length;
+  $('#s-finished').textContent=books.filter(b=>b.status==='finished').length;
+  let pages=books.reduce((s,b)=>s+(b.status==='finished'?(+b.total||0):(+b.current||0)),0);
+  $('#s-pages').textContent=pages.toLocaleString();
+  let list=books.filter(b=>{
+    if(filter!=='all'&&b.status!==filter)return false;
+    if(search){const t=(b.title+' '+b.author+' '+b.series).toLowerCase();if(!t.includes(search))return false;}
+    return true;
+  });
+  list.sort((a,b)=>{
+    if(sortBy==='title')return a.title.localeCompare(b.title);
+    if(sortBy==='author')return (a.author||'').localeCompare(b.author||'');
+    if(sortBy==='rating')return (b.rating||0)-(a.rating||0);
+    if(sortBy==='progress')return pct(b)-pct(a);
+    return (b.added||0)-(a.added||0);
+  });
+  if(!list.length){
+    grid.innerHTML='';empty.style.display='block';
+    empty.innerHTML=books.length?'<h3>Nothing here yet</h3><p>No books match this view. Try another tab or clear the filter.</p>':'<h3>Your shelf is empty</h3><p>Add your first book to start tracking.</p>';
+    return;
+  }
+  empty.style.display='none';
+  grid.innerHTML=list.map(card).join('');
+}
+function pct(b){const t=+b.total,c=+b.current;return t>0?Math.min(100,Math.round(c/t*100)):0}
+function esc(s){return(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+const labels={reading:['b-reading','Reading'],finished:['b-finished','Finished'],wishlist:['b-wishlist','Wishlist'],unread:['b-unread','On shelf']};
+function coverHTML(b,cls){
+  const initial=esc((b.title||'?').trim()[0]||'?').toUpperCase();
+  if(b.cover)return '<div class="'+cls+' has-color"><img src="'+esc(b.cover)+'" alt="" loading="lazy" onerror="this.parentNode.classList.remove(\'has-color\');this.parentNode.textContent=\''+initial+'\'"></div>';
+  const style=b.color?'background:'+b.color:'';
+  return '<div class="'+cls+' '+(b.color?'has-color':'')+'" style="'+style+'">'+initial+'</div>';
+}
+function card(b){
+  const a=labels[b.status]||labels.unread,bc=a[0],bt=a[1];
+  const p=pct(b);
+  const showProg=b.status==='reading'&&(+b.total>0);
+  const stars=b.rating?'<div class="stars">'+[1,2,3,4,5].map(i=>'<span class="'+(i<=b.rating?'':'empty')+'">&#9733;</span>').join('')+'</div>':'';
+  return '<div class="card"><span class="badge '+bc+'">'+bt+'</span><div class="card-top">'+coverHTML(b,'cover')+
+    '<div class="card-meta"><div class="card-title">'+esc(b.title)+'</div><div class="card-author">'+(esc(b.author)||'&mdash;')+'</div>'+
+    (b.series?'<span class="series-tag">'+esc(b.series)+'</span>':'')+'</div></div>'+
+    (showProg?'<div class="prog"><div class="prog-bar"><div class="prog-fill" style="width:'+p+'%"></div></div><div class="prog-info"><span>p.'+(b.current||0)+' / '+b.total+'</span><span>'+p+'%</span></div></div>':'')+
+    stars+(b.notes?'<div class="notes">'+esc(b.notes)+'</div>':'')+
+    '<div class="card-actions"><button onclick="edit(\''+b.id+'\')">Edit</button><button class="del" onclick="del(\''+b.id+'\')">Delete</button></div></div>';
+}
+const overlay=$('#overlay');
+function openModal(){overlay.classList.add('open')}
+function closeModal(){overlay.classList.remove('open')}
+function resetForm(){
+  $('#f-title').value='';$('#f-author').value='';$('#f-series').value='';
+  $('#f-status').value='unread';$('#f-current').value='';$('#f-total').value='';$('#f-notes').value='';
+  pickRating=0;pickColor='';pickCover='';paintRating();paintColor();
+  $('#dbInput').value='';$('#dbResults').innerHTML='';
+}
+function paintRating(){document.querySelectorAll('#ratePick span').forEach(s=>s.classList.toggle('on',+s.dataset.v<=pickRating))}
+function paintColor(){document.querySelectorAll('#colorPick .sw').forEach(s=>s.classList.toggle('on',s.dataset.c===pickColor))}
+$('#addBtn').onclick=()=>{editId=null;$('#modalTitle').textContent='Add book';$('#dbBlock').style.display='block';resetForm();openModal();setTimeout(()=>$('#dbInput').focus(),50)};
+$('#closeModal').onclick=closeModal;$('#cancelModal').onclick=closeModal;
+overlay.onclick=e=>{if(e.target===overlay)closeModal()};
+document.querySelectorAll('#ratePick span').forEach(s=>{s.onclick=()=>{pickRating=(pickRating===+s.dataset.v)?0:+s.dataset.v;paintRating()}});
+document.querySelectorAll('#colorPick .sw').forEach(s=>{s.onclick=()=>{pickColor=(pickColor===s.dataset.c)?'':s.dataset.c;paintColor()}});
+window.edit=id=>{
+  const b=books.find(x=>x.id===id);if(!b)return;
+  editId=id;$('#modalTitle').textContent='Edit book';$('#dbBlock').style.display='none';
+  $('#f-title').value=b.title;$('#f-author').value=b.author;$('#f-series').value=b.series;
+  $('#f-status').value=b.status;$('#f-current').value=b.current;$('#f-total').value=b.total;$('#f-notes').value=b.notes;
+  pickRating=b.rating||0;pickColor=b.color||'';pickCover=b.cover||'';paintRating();paintColor();openModal();
+};
+window.del=id=>{
+  const b=books.find(x=>x.id===id);
+  if(confirm('Delete "'+b.title+'"? This can\u2019t be undone.')){books=books.filter(x=>x.id!==id);save();render();}
+};
+$('#saveModal').onclick=()=>{
+  const title=$('#f-title').value.trim();
+  if(!title){$('#f-title').focus();return;}
+  const data={title:title,author:$('#f-author').value.trim(),series:$('#f-series').value.trim(),
+    status:$('#f-status').value,current:$('#f-current').value,total:$('#f-total').value,
+    notes:$('#f-notes').value.trim(),rating:pickRating,color:pickColor,cover:pickCover};
+  if(editId){const ex=books.find(x=>x.id===editId);if(!data.cover)data.cover=ex.cover;Object.assign(ex,data);}
+  else{data.id=uid();data.added=Date.now();books.push(data);}
+  save();render();closeModal();
+};
+let dbTimer=null,dbSeq=0;
+$('#dbInput').oninput=e=>{
+  const q=e.target.value.trim();
+  clearTimeout(dbTimer);
+  if(q.length<3){$('#dbResults').innerHTML='';return;}
+  dbTimer=setTimeout(()=>dbSearch(q),350);
+};
+async function dbSearch(q){
+  const box=$('#dbResults');const seq=++dbSeq;
+  box.innerHTML='<div class="db-status"><div class="spinner"></div>Searching the database&hellip;</div>';
+  try{
+    const url='https://openlibrary.org/search.json?q='+encodeURIComponent(q)+'&fields=key,title,author_name,first_publish_year,cover_i,number_of_pages_median&limit=12';
+    const res=await fetch(url);
+    if(!res.ok)throw 0;
+    const data=await res.json();
+    if(seq!==dbSeq)return;
+    const docs=(data.docs||[]).filter(d=>d.title);
+    if(!docs.length){box.innerHTML='<div class="db-status">No matches. You can still add it manually below.</div>';return;}
+    box.innerHTML=docs.map((d,i)=>{
+      const author=(d.author_name||[]).slice(0,2).join(', ')||'Unknown author';
+      const year=d.first_publish_year?'First published '+d.first_publish_year:'';
+      const pages=d.number_of_pages_median?' &middot; '+d.number_of_pages_median+' pp':'';
+      const cov=d.cover_i?'<img src="https://covers.openlibrary.org/b/id/'+d.cover_i+'-M.jpg" alt="" loading="lazy">':esc(d.title[0].toUpperCase());
+      window['_db'+i]={title:d.title,author:author,cover:d.cover_i?'https://covers.openlibrary.org/b/id/'+d.cover_i+'-M.jpg':'',pages:d.number_of_pages_median||''};
+      return '<div class="db-row" onclick="pickBook('+i+')"><div class="db-cover">'+cov+'</div><div class="db-info"><div class="t">'+esc(d.title)+'</div><div class="a">'+esc(author)+'</div><div class="y">'+esc(year)+pages+'</div></div><div class="db-add">+ add</div></div>';
+    }).join('');
+  }catch(err){
+    if(seq!==dbSeq)return;
+    box.innerHTML='<div class="db-status">Couldn\u2019t reach the database. Check your connection, or add the book manually below.</div>';
+  }
+}
+window.pickBook=i=>{
+  const b=window['_db'+i];if(!b)return;
+  $('#f-title').value=b.title;
+  $('#f-author').value=b.author==='Unknown author'?'':b.author;
+  if(b.pages)$('#f-total').value=b.pages;
+  pickCover=b.cover||'';
+  $('#dbResults').innerHTML='<div class="db-status">Added details below &mdash; set status, rating &amp; notes, then save.</div>';
+  $('#dbInput').value=b.title;
+  $('#f-status').focus();
+};
+$('#searchInput').oninput=e=>{search=e.target.value.toLowerCase().trim();render()};
+$('#sortSel').onchange=e=>{sortBy=e.target.value;render()};
+$('#tabs').onclick=e=>{
+  const t=e.target.closest('.tab');if(!t)return;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');filter=t.dataset.f;render();
+};
+$('#exportBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify(books,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='stacks-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+};
+$('#importBtn').onclick=()=>$('#importFile').click();
+$('#importFile').onchange=e=>{
+  const file=e.target.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const data=JSON.parse(r.result);
+      if(!Array.isArray(data))throw 0;
+      if(confirm('Import '+data.length+' books? This replaces your current library.')){
+        books=data.map(b=>Object.assign({id:uid(),added:Date.now()},b));save();render();
+      }
+    }catch(err){alert('That file could not be read. Make sure it is a Stacks backup.');}
+    e.target.value='';
+  };
+  r.readAsText(file);
+};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+render();
+</script>
+</body>
+</html>
